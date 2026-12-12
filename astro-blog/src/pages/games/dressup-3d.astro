@@ -1,0 +1,184 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RelatedGames from '../../components/games/RelatedGames.astro';
+import { closet, palette } from '../../lib/games/dressup-3d/wardrobe';
+
+const icons = {
+  hanger: 'M10 6a2.5 2.5 0 1 1 3 2.4q-1 .3-1 1.6l9 6q2 2-1 2H4q-3 0-1-2l9-6',
+  shuffle:'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3M14 9q2-3 5-3h2m-3-3 3 3-3 3',
+  camera:'M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  reset:'M3 11a9 9 0 1 1 2.6 7M3 4v7h7',
+  left:'m15 5-7 7 7 7', right:'m9 5 7 7-7 7',
+  spin:'M8 7C-1 8 0 17 12 17S25 8 16 7M8 14l4 3-4 3M12 3v9',
+  zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6M7 10h6M10 7v6',
+  bow:'M10 10Q2 1 2 8v7q0 6 8-1m4-4q8-9 8-2v7q0 6-8-1m-4-4h4v4h-4Zm1 4-3 7m5-7 3 7',
+  gem:'M3 4q0 10 9 11 9-1 9-11M9 18l3-3 3 3-3 4Z M5 11l2-1m10 0 2 1',
+  top:'M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z',
+  skirt:'M7 4h10l1 5 4 10q-10 3-20 0L6 9ZM6 8h12M10 9 8 20m6-11 2 11',
+  shoe:'M3 9q3 3 6 0l2-3 5 6q6 0 6 5v2H2v-6Zm0 7h18m-8-7-2 2m4 0-2 2',
+  palette:'M12 3a9 9 0 1 0 0 18c4 0-2-6 5-6 7 0 5-12-5-12ZM7 12h.5M10 8h.5M15 8h.5M18 11h.5',
+};
+const slots = ['bow','gem','top','skirt','shoe'] as const;
+---
+<Layout pageTitle="おしゃれゲーム 3D｜ミニゲーム" noSidebar={true}
+  metaDescription="ショートヘアの3Dモデルに服やアクセサリーを着せて、くるっと回してみよう。お気に入りのコーデは画像に保存できます。">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    {Object.entries(icons).map(([id,path]) => <symbol id={'ic-'+id} viewBox="0 0 24 24"><path d={path}/></symbol>)}
+  </svg>
+  <article class="d3">
+    <div class="toolbar">
+      <h1><svg aria-hidden="true"><use href="#ic-hanger"/></svg>おしゃれゲーム <b>3D</b></h1>
+      <div class="tools">
+        <button id="reset" aria-label="はじめにもどす" title="はじめにもどす"><svg><use href="#ic-reset"/></svg></button>
+        <button id="shuffle" aria-label="おまかせ"><svg><use href="#ic-shuffle"/></svg><span>おまかせ</span></button>
+        <button id="photo" aria-label="コーデを保存"><svg><use href="#ic-camera"/></svg><span>コーデを保存</span></button>
+      </div>
+    </div>
+    <div class="studio">
+      <section id="stage" aria-label="モデル">
+        <div class="arch"></div>
+        <div class="stand"></div>
+        <div class="stars" aria-hidden="true">{Array.from({length:8},()=> <i/>)}</div>
+        <canvas id="model" tabindex="0" aria-label="3Dモデル"></canvas>
+        <div id="loading" role="status">モデルを準備中…</div>
+        <button id="zoom" aria-label="拡大表示" title="拡大表示"><svg><use href="#ic-zoom"/></svg></button>
+        <button id="left" aria-label="左にまわす"><svg><use href="#ic-left"/></svg></button>
+        <button id="right" aria-label="右にまわす"><svg><use href="#ic-right"/></svg></button>
+        <div class="rotate">
+          <button id="spin"><svg><use href="#ic-spin"/></svg><span>くるくる</span></button>
+          <button id="front">正面にもどす</button>
+        </div>
+      </section>
+      <section class="closet" aria-label="クローゼット">
+        <div id="parts" role="group" aria-label="着せ替えるところ">
+          {closet.map(({name},i)=> <button><svg><use href={'#ic-'+slots[i]}/></svg>{name}</button>)}
+        </div>
+        <div class="heading"><h2>アイテム</h2><span id="choice" aria-live="polite"></span></div>
+        <div id="items" role="group" aria-label="アイテム">
+          {closet[2].items.map(name=><button><img alt="" width="150" height="112" /><span>{name}</span></button>)}
+        </div>
+        <div class="heading"><h2><svg><use href="#ic-palette"/></svg>カラー</h2><span id="colorName" aria-live="polite"></span></div>
+        <div id="colors" role="group" aria-label="カラー">
+          {palette.map(([name,color])=><button title={name} aria-label={name} style={'--swatch:'+color}></button>)}
+        </div>
+      </section>
+    </div>
+    <p class="hint">モデルをタップして着せ替え、左右にドラッグして回転。好きな角度で全身の写真も撮れるよ。</p>
+  </article>
+  <div class="others"><RelatedGames currentHref="/games/dressup-3d/" /></div>
+</Layout>
+<script>
+  import { WebGLRenderer } from 'three';
+  async function init() {
+    const canvas = document.querySelector<HTMLCanvasElement>('#model')!;
+    try {
+      const renderer = new WebGLRenderer({canvas, antialias:true, alpha:true});
+      const { start } = await import('../../lib/games/dressup-3d/game');
+      start(renderer);
+    } catch (error) {
+      console.error(error);
+      document.querySelector('#loading')!.textContent = '3Dを表示できません。通信環境とブラウザの WebGL 2 設定を確認してね。';
+      document.querySelectorAll<HTMLButtonElement>('.d3 button').forEach(el => el.disabled = true);
+    }
+  }
+  init();
+</script>
+<style>
+  .d3 { position:relative; --ink:#50394b; --rose:#cd3c6d; --blush:#fff0f4; color:var(--ink); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif; font-weight:700; max-width:1110px; margin:-12px auto 0; }
+  .toolbar, .tools, h1, h2, .heading, button, .rotate { display:flex; align-items:center; gap:10px; }
+  .toolbar, .heading { justify-content:space-between; }
+  .toolbar { margin-bottom:20px; }
+  h1, h2 { margin:0; font:inherit; color:inherit; }
+  h1 { font-size:clamp(21px,3vw,30px); letter-spacing:.035em; }
+  h1 b { background:#ffdce8; color:#b63160; font:bold 18px/1.4 system-ui; border-radius:12px; padding:2px 10px; }
+  svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  h1 svg { color:var(--rose); width:36px; height:36px; }
+  button { justify-content:center; font-size:14px; border-radius:50px; min-height:44px; min-width:44px; padding:0 18px; background:#fff; box-shadow:0 3px 10px #6a344315,0 0 0 1px #55263d0d; transition:transform .16s,background .16s; }
+  button:focus-visible,canvas:focus-visible { outline:3px solid #683c99; outline-offset:-3px; }
+  @media (hover:hover) { button:enabled:hover { transform:translateY(-2px); color:var(--rose); } }
+  button:enabled:active { transform:scale(.96); }
+  #reset, #stage>button { padding:0; }
+  #photo, #spin[aria-pressed=true], #zoom[aria-pressed=true] { background:var(--rose); color:white; }
+  .studio { display:grid; grid-template-columns: 1fr 1.07fr; background:white; border:6px solid white; border-radius:34px; box-shadow:0 14px 44px #62304e12,0 1px 4px #6844520c; }
+  #stage { position:relative; isolation:isolate; overflow:hidden; min-height:clamp(555px,70vh,690px); border-radius:28px; background:radial-gradient(#ffffff99 1.3px,transparent 1.6px) 0 0/22px 22px,linear-gradient(150deg,#ffdee3,#ffe7ed 40%,#eadffb); }
+  .arch { position:absolute; inset:5% 13% 10%; border-radius:55% 55% 20% 20% / 42% 42% 8% 8%; background:linear-gradient(#fff4ec,#fff9ef99); border:2px solid #fff9; box-shadow:0 0 0 6px #ffffff44; }
+  .stand { position:absolute; left:17%; width:66%; height:10%; bottom:9%; background:radial-gradient(ellipse,#c78a9a60,transparent 45%),#fff9f8; border:3px solid white; border-radius:50%; box-shadow:0 9px 0 #f9cddc,0 11px 0 white,0 22px 14px #c17ba145; }
+  .stars i { position:absolute; width:28px; aspect-ratio: .78; background:white; clip-path:polygon(50% 0,63% 35%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 35%); }
+  .stars i:nth-child(1){ top:20%;left:15% }
+  .stars i:nth-child(2){ top:18%;left:21%;width:16px;background:#ffbf60 }
+  .stars i:nth-child(3){ top:28%;right:21%;width:22px;background:#ffbd5e }
+  .stars i:nth-child(4){ top:32%;right:17%;width:16px }
+  .stars i:nth-child(5){ bottom:24%;right:15%;width:31px }
+  .stars i:nth-child(6){ bottom:29%;right:12%;width:15px;background:#ffbf60 }
+  .stars i:nth-child(7){ bottom:33%;left:21%;width:16px;background:#ffa8ba }
+  .stars i:nth-child(8){ top:9%;right:28%;width:15px }
+  canvas { position:absolute; inset:0; width:100%; height:94%; cursor:grab; touch-action:pan-y; }
+  canvas:active { cursor:grabbing; }
+  #stage>button, .rotate, #loading { position:absolute; }
+  #loading { top:40%; width:100%; text-align:center; padding:18px; }
+  #left,#right { top:44%; }
+  #left { left:4%; }
+  #right { right:4%; }
+  #zoom { right:4%; top:3%; }
+  .rotate { bottom:2%; left:50%; transform:translateX(-50%); white-space:nowrap; }
+  .rotate button { font-size:13px; min-height:40px; }
+  .close-up .stand { display:none; }
+  .closet { padding:clamp(16px,2.3vw,32px); display:flex; flex-direction:column; justify-content:center; }
+  #parts,#items,#colors { display:grid; }
+  #parts { grid-template-columns:repeat(5,1fr); gap:4px; }
+  #parts button { font-size:13px; background:transparent; border-radius:16px; padding:12px 0; flex-direction:column; gap:6px; box-shadow:none; color:#806878; }
+  #parts svg { width:28px; height:28px; stroke-width:1.6; }
+  #parts [aria-pressed=true] { color:var(--rose); background:var(--blush); }
+  .heading { margin:23px 0 12px; }
+  .heading span { color:#956879; font-size:13px; }
+  h2 { font-size:17px; }
+  h2 svg { color:var(--rose); }
+  #items { gap:12px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #items button { position:relative; flex-direction:column; gap:4px; border-radius:17px; border:2px solid #f2eaed; background:#fffbf9; box-shadow:none; padding:9px 0; font-size:13px; }
+  #items img { height:clamp(78px,10.3vh,105px); width:100%; object-fit:contain; filter:drop-shadow(0 4px 3px #66334a1c); }
+  #items button:has(img[hidden])::before { content:'⊘'; color:#bea4ad; font:42px/1 system-ui; height:clamp(78px,10.3vh,105px); display:grid; place-items:center; }
+  #items [aria-pressed=true] { background:var(--blush); border-color:#e85686; color:var(--rose); }
+  #items [aria-pressed=true]::after { content:'✓'; position:absolute; top:6px; right:6px; background:#df467b; color:white; border-radius:50%; width:21px; line-height:21px; }
+  #colors { grid-template-columns:repeat(8,1fr); justify-items:center; }
+  #colors button { min-width:0; min-height:0; width:min(90%,46px); aspect-ratio:1; padding:3px; box-shadow:none; border:2px solid transparent; }
+  #colors button::before { content:''; width:100%; height:100%; border-radius:50%; background:var(--swatch); box-shadow:inset 0 0 0 1px #43173315,inset 0 -3px 0 #5318330b; }
+  #colors [aria-pressed=true] { border-color:var(--rose); }
+  #colors button:disabled { opacity:.25; }
+  .hint { font-size:14px; font-weight:500; text-align:center; margin:16px 0 36px; color:#785f70; }
+  .others { max-width:1110px; margin:auto; }
+  .others :global(aside>div) { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  :global(.dark) .hint, :global(.dark) h1 { color:#f6dbec; }
+  @media(max-width:900px) {
+    .studio { grid-template-columns: .91fr 1.09fr; }
+    #parts button,#items button { font-size:11px; }
+    #items { gap:7px; }
+  }
+  @media(max-width:740px) {
+    .d3 { margin:-18px -6px 0; }
+    .toolbar { margin:0 3px 12px; }
+    h1 { font-size:clamp(16px,4.8vw,23px); gap:5px; letter-spacing:0; }
+    h1 b { font-size:14px; padding:1px 6px; }
+    h1 svg { display:none; }
+    .tools { gap:6px; }
+    .tools span { display:none; }
+    button { min-width:38px; min-height:38px; }
+    .tools button { padding:0; }
+    .studio { display:block; border-radius:24px; border-width:4px; }
+    #stage { position:sticky; top:73px; z-index:1; height:clamp(260px,40svh,460px); min-height:0; border-radius:20px; }
+    canvas { height:90%; }
+    .stand { bottom:12%; left:22%; width:56%; }
+    .rotate { bottom:1.6%; }
+    .rotate button { min-height:33px; font-size:11px; padding:0 13px; }
+    .closet { padding:9px 6px; }
+    #parts { gap:1px; }
+    #parts button { padding:7px 0; gap:2px; font-size:clamp(9px,2.7vw,13px); border-radius:12px; }
+    #parts svg { width:23px; height:23px; }
+    #items button { padding:5px 0; gap:1px; border-radius:12px; font-size:clamp(9px,2.7vw,13px); }
+    #items img, #items button:has(img[hidden])::before { height:clamp(48px,7svh,75px); }
+    #items [aria-pressed=true]::after { top:2px; right:2px; width:16px; line-height:16px; }
+    h2,.heading span { font-size:12px; }
+    .heading { margin:10px 4px 6px; }
+    #colors button { width:min(100%,46px); }
+    .hint { font-size:12px; margin:12px; text-align:left; }
+  }
+</style>

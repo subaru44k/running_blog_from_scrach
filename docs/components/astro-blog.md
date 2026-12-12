@@ -18,6 +18,7 @@ Astroで生成する静的サイト本体。ブログ、PDF圧縮、ペース計
   - `games/dressup-next.astro`: PNG レイヤー版おしゃれゲームの公開ルート。プレイヤーとチャットさんで共有するベースモデル選択、独立した `src/lib/games/dressup-next-models.json` による位置補正管理（頭・首元・腰・左右の足首を変形原点にし、部位共通補正とアイテムの部分補正を合成）と既存衣装アセット再利用、各部位約20種類の画像プレビュー付きアイテム選択、部位内ページ送り、チャットさんの選択演出、完成後の編集UI非表示を提供し、sitemap と games Service Worker キャッシュ対象に含める
     - 位置補正の `x` / `y` / `originX` / `originY` は共通の 1024×1536 キャンバスに対する百分率。原点まわりで `scaleX` / `scaleY` を適用してから平行移動する。`fit.layers` を部位の既定値、`fit.items[slot][itemId]` を部分上書きとし、靴は `leftShoe` / `rightShoe` を個別指定できる
     - アセット作成スクリプトはアイテムカタログだけを再構築し、モデル選択・位置補正の manifest を上書きしない。補正変更時は全5部位のアイテムを3モデルで目視確認し、`node --test backend/draw/scripts/dressup-next-fit.test.mjs` で共通キャンバス・部分上書き・全60足のつま先被覆を検証する。ゲームの HTML / script 変更時は cache-first の `public/games-sw.js` のバージョンも更新する
+  - `games/dressup-3d.astro`: ショートヘアのモデルを回して遊ぶ3D版。部位選択はタップまたはボタンに対応し、拡大中は選択した部位にカメラを合わせる。共通の関連リンクをゲーム下に配置。`src/lib/games/dressup-3d/` の `model.ts` がモデル、`wardrobe.ts` が5部位の形状と配色、`shapes.ts` が共通の造形、`game.ts` が操作と描画を担当。Three.js と WebGL 2 で見本と全身を同じ描画領域に描き、PNG 保存も端末内で行う。
   - `games/tv-catch.astro`: 30秒で犬を左右に動かし、わるいひとが棚から跳ね落とすテレビを自動キャッチする静的ミニゲーム。3難易度、タッチ・キーボード・ゲームパッド操作、「大きくあそぶ」に対応する
   - `games/reversi.astro`: チャットさん対戦／2人対戦の静的リバーシ。合法手がない側は自動パス、両者の連続パスで終了し、パス後のAI手番でも遅延予約を失わない
   - `games/music.astro`: 4モードの音楽ミニゲーム。共通 React UI、SVG 譜面、Web Audio 合成音、UI から独立した音楽・判定ロジックを利用する
@@ -27,7 +28,7 @@ Astroで生成する静的サイト本体。ブログ、PDF圧縮、ペース計
   - `contact.astro`, `privacy.astro`, `about.astro`, `404.astro`
   - `sitemap.xml.ts`: サイトマップ生成
 - `astro-blog/src/layouts/Layout.astro`: 共通レイアウト/SEO。AdSense script と `google-adsense-account` メタタグを共通 `<head>` に出す
-- `astro-blog/src/components/games/RelatedGames.astro`: 個別ミニゲームページの「ほかのゲーム」共通サイドバー。公開済みミニゲームと `/draw/` を統一表示し、現在ページはリンクではなく選択状態で表示する
+- `astro-blog/src/components/games/RelatedGames.astro`: 個別ミニゲームページの「ほかのゲーム」共通コンポーネント。公開済みミニゲームと `/draw/` を統一表示し、現在ページはリンクではなく選択状態で表示する
 - `astro-blog/src/content/config.ts`: ブログコンテンツ設定
 - `astro-blog/buildspec.yml`: CodeBuild用ビルド/デプロイ
 

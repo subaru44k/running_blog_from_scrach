@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'games-offline-v25';
+const CACHE_VERSION = 'games-offline-v26';
 const OFFLINE_ROUTES = [
   '/games/',
   '/games/music/',
@@ -9,6 +9,7 @@ const OFFLINE_ROUTES = [
   '/games/window-catch/',
   '/games/dressup/',
   '/games/dressup-next/',
+  '/games/dressup-3d/',
   '/games/match-quiz/',
   '/games/janken/',
   '/games/clock/',
