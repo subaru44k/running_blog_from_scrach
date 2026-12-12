@@ -1,18 +1,19 @@
-# Codex 起動時メモ
+# 作業別ガイド
 
-このファイルは、Codex がこのリポジトリで作業を始めるときに最初に確認する入口です。詳細な設計や実リソースは各専用ドキュメントを正とします。
+必要な節だけ参照する。資料を広く探すときは [ドキュメント索引](README.md) を使う。
 
-## 最初に読むもの
-- `AGENTS.md`: 全タスク共通の必須ルール。設計判断に影響する変更では `docs/architecture.yaml` と関連 docs を同時更新する。
-- `docs/architecture.yaml`: 設計 SSOT。ルート、SEO、外部連携、データフロー、AWS 境界、ビルド/実行前提の正とする。
-- `docs/architecture.md`: 人間向けの全体設計と主要データフロー。
-- `docs/README.md`: docs ディレクトリ全体の索引。
+## 設計書を更新する目安
 
-必要に応じて以下も参照する。
-- `docs/aws-resources.md`: 本番 AWS リソース名、リージョン、API ID、Lambda 名、S3 バケット名。
-- `docs/ops-parameters.md`: PDF 圧縮の TTL、サイズ上限、cleanup、kill switch などの運用値。
-- `docs/runbooks/*.md`: 検証・デプロイ・運用手順。
-- `docs/prompts/*.md`: Codex CLI に貼り付ける用途別プロンプト。
+迷ったら、変更後も既存の仕様説明が正しいか、新しく記録すべき約束事が増えるかを確認する。
+
+| 作業 | 通常は設計書の更新不要 | 設計書を更新する例 |
+| --- | --- | --- |
+| サイト・SEO | 記事追加、タイトル修正、CSS調整 | URL規則、404の応答、canonical、robots、サイトマップの方針変更 |
+| API・データ処理 | 既存仕様どおりに動くよう修正、内部の整理 | OAuthの戻り先、APIの入出力、PDFの保存先や削除条件の変更 |
+| ビルド・運用 | 既存手順での検証やデプロイ | ビルドの前提、デプロイ先、AWSサービス間の役割分担の変更 |
+
+設計を変える場合は [architecture.yaml](architecture.yaml) に反映する。
+全体像が変わる場合は [architecture.md](architecture.md)、個別機能は [components](components/)、利用手順は [リポジトリのREADME](../README.md) など、影響する説明だけを合わせる。
 
 ## 主要サブシステム
 - `astro-blog/`: Astro v5 の公開静的サイト。ブログ、`/pdf-compress/`、`/draw/`、`/games/`、`/running-pace/` などを提供する。
@@ -23,8 +24,12 @@
 - `lambdas/sign-upload-v3/`: PDF 用の S3 presigned POST を発行する Lambda。
 - `lambdas/fitbit-callback/`: Fitbit OAuth callback を受け、token payload を S3 に保存する Lambda。
 - `lambdas/pdf-compress-cleanup/`, `lambdas/pdf-compress-kill-switch/`: PDF 圧縮の一時ファイル削除と緊急遮断用 Lambda。
+- `tools/draw-evaluation/`: 本番に書き込まないお絵描きreference評価・レビュー基盤。AI APIを呼ばず、サブスクリプションCodexで画像評価しJSONを取り込む。手順は[評価ツールのREADME](../tools/draw-evaluation/README.md)。
 
 ## よく使う確認コマンド
+
+リポジトリのルートで、変更箇所に合うものを選ぶ。記事の確認には記事生成を省くクイックビルドは使わない。
+
 - Astro 通常ビルド: `npm run build --prefix astro-blog`
 - Astro クイックビルド: `npm run build:quick --prefix astro-blog`
 - Astro 出力比較: `npm run compare:dist --prefix astro-blog`
@@ -32,20 +37,9 @@
 - Draw backend build: `npm run build --prefix backend/draw`
 - Draw backend typecheck: `npm run typecheck --prefix backend/draw`
 
-## AWS と秘密情報
-- AWS CLI の標準プロファイルは `codex-prod`。実リソース名とリージョンは `docs/aws-resources.md` を参照する。
-- 秘密値そのものはリポジトリに書かない。Secrets Manager、S3 token、`.env` の値は名前や保管場所だけを docs に残す。
-- AWS / 外部 API / デプロイ境界を変える場合は設計判断として扱い、`docs/architecture.yaml` と関連 docs を同時更新する。
+## 運用・外部連携
 
-## 作業終了時の必須確認
-- 変更が設計判断に影響するかを判断する。
-- 最終回答に `Design decision affected: YES/NO` を明記する。
-- YES の場合は、更新した設計 docs を列挙する。
-
-- `tools/draw-evaluation/`: 本番に書き込まないお絵描きreference評価・レビュー基盤。AI APIを呼ばず、サブスクリプションCodexで画像評価しJSONを取り込む。手順は同ディレクトリのREADME。
-
-## 承認済みDrawデータ移行（2026-10-11〜12）
-
-- 過去月99件は最新Decisions採点へ移行済み。講評を保持し、点数と月内順位を更新。手順とバックアップは `docs/runbooks/draw-rescore-history.md`。
-- 保存PNG109枚は元解像度Canvas WebP品質0.9へ移行。既存WebPは再圧縮せず、点数・順位・講評は保持。元PNG削除は署名URLの900秒以上の猶予と公開検証後。手順と完了記録は `docs/runbooks/draw-image-migration.md`。
-- バックアップ原画像と投稿データはローカル保管で、Gitへ追加しない。未追跡 `data/` を一括stageしない。
+- AWS CLI の標準プロファイルは `codex-prod`。リソース名とリージョンは [AWSリソース一覧](aws-resources.md) を参照する。秘密値は記載せず、名前や保管場所だけを残す。
+- PDF圧縮のTTL、サイズ上限、緊急停止は [運用パラメータ](ops-parameters.md) を参照する。
+- 検証・デプロイは [手順書](runbooks/)、用途別の作業例は [プロンプト集](prompts/README.md) にある。
+- Drawの過去データ移行記録とバックアップについては [再採点](runbooks/draw-rescore-history.md) と [WebP移行](runbooks/draw-image-migration.md) を参照する。

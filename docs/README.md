@@ -4,8 +4,8 @@
 
 ## 目次
 - `docs/architecture.md`: 全体設計とデータフロー
-- `docs/architecture.yaml`: AI向けの構造化設計
-- `docs/codex-startup.md`: Codex起動時に最初に読むプロジェクト概要
+- `docs/architecture.yaml`: 設計の正本
+- [作業別ガイド](codex-startup.md)：設計書の更新目安、作業場所、確認コマンド
 - `docs/components/*.md`: コンポーネント別の詳細
 - `docs/runbooks/*.md`: 検証・デプロイ手順
   - `docs/runbooks/garmin-local.md`: Garminの初回ローカル認証・詳細取得とGarmin / Fitbit両対応の記事取込
