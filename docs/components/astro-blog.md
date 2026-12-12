@@ -4,6 +4,7 @@
 Astroで生成する静的サイト本体。ブログ、PDF圧縮、ペース計算、問い合わせ、プライバシー、404ページなどの公開UIを提供する。
 
 ## 主要ファイル
+- `astro-blog/src/lib/category-filter.ts`: サイドバーと記事一覧のカテゴリ選択を同期し、記事リンクの `category` クエリで移動先にも引き継ぐ。All（すべて）で解除する。
 - `astro-blog/src/pages/*.astro`
   - `index.astro`: トップページ（ツールへのハブ）
   - `blog.astro`: ブログUI（最新記事＋サイドバー機能）

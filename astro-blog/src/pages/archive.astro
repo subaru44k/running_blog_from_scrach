@@ -63,38 +63,30 @@ const categories = Array.from(new Set(posts.map((p) => p.data.category))).sort()
   </div>
 
   <script>
+    import { bindCategoryFilter, categoryQuery } from '../lib/category-filter';
+
     (function initArchiveFilter() {
       const select = document.getElementById('archiveCategory');
       const archiveList = document.getElementById('archiveList');
       const emptyMessage = document.getElementById('archiveEmptyMessage');
-      if (!select || !archiveList || !emptyMessage) return;
+      if (!(select instanceof HTMLSelectElement) || !archiveList || !emptyMessage) return;
 
       const items = Array.from(archiveList.querySelectorAll('[data-archive-item]'));
       const months = Array.from(archiveList.querySelectorAll('[data-archive-month]'));
       const years = Array.from(archiveList.querySelectorAll('[data-archive-year]'));
-      const validCategories = new Set(
-        Array.from(select.querySelectorAll('option'))
-          .map((option) => option.value)
-          .filter(Boolean)
-      );
 
-      function updateUrl(category) {
-        const url = new URL(window.location.href);
-        if (category) {
-          url.searchParams.set('category', category);
-        } else {
-          url.searchParams.delete('category');
-        }
-        window.history.replaceState({}, '', url);
-      }
-
-      function applyFilter(category, shouldUpdateUrl) {
+      bindCategoryFilter(select, (category) => {
+        const query = categoryQuery(category);
         let visibleItems = 0;
 
         for (const item of items) {
           const isVisible = !category || item.dataset.category === category;
           item.classList.toggle('hidden', !isVisible);
-          if (isVisible) visibleItems += 1;
+          if (isVisible) {
+            visibleItems += 1;
+            const link = item.querySelector('a');
+            if (link) link.search = query;
+          }
         }
 
         for (const month of months) {
@@ -110,17 +102,6 @@ const categories = Array.from(new Set(posts.map((p) => p.data.category))).sort()
         }
 
         emptyMessage.classList.toggle('hidden', visibleItems > 0);
-        if (shouldUpdateUrl) updateUrl(category);
-      }
-
-      const initialCategory = new URL(window.location.href).searchParams.get('category') || '';
-      if (validCategories.has(initialCategory)) {
-        select.value = initialCategory;
-        applyFilter(initialCategory, false);
-      }
-
-      select.addEventListener('change', () => {
-        applyFilter(select.value, true);
       });
     })();
   </script>

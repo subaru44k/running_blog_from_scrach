@@ -51,7 +51,7 @@ const sidebarItemsJson = JSON.stringify(sidebarItems).replace(/</g, '\\u003c');
 
 // Derive unique categories for sidebar filter
 const categories = Array.from(new Set(posts.map((p) => p.data.category))).sort();
-categories.unshift('All');
+
 
 // Prepare calendar data: date -> compact { s: first slug, c: count } mapping
 const postsByDate = buildCalendarMap(posts);
@@ -265,6 +265,7 @@ const initialMonthRows = buildInitialMonth(initialYear, initialMonth);
 	   <script type="application/json" id="sidebarItemsData" set:html={sidebarItemsJson}></script>
 	   <!-- Removed inlined calendar seed to slim page size -->
 	   <script>
+    import { bindCategoryFilter, categoryQuery } from '../lib/category-filter';
   (function initUI() {
     // Sidebar/calendar, category filter, etc.
     function initSidebar() {
@@ -459,7 +460,7 @@ const initialMonthRows = buildInitialMonth(initialYear, initialMonth);
       }
       let categoryMapPromise = null;
 
-      function renderList(items) {
+      function renderList(items, query = "") {
         if (!list) return;
         list.innerHTML = '';
         if (!items.length) {
@@ -473,7 +474,7 @@ const initialMonthRows = buildInitialMonth(initialYear, initialMonth);
           const li = document.createElement('li');
           li.dataset.category = item.category;
           const a = document.createElement('a');
-          a.href = `/${item.slug}/`;
+          a.href = `/${item.slug}/${query}`;
           const isActive = item.slug === currentSlug;
           a.className = `block rounded-md px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition ${isActive ? 'bg-gray-100 dark:bg-gray-800 font-semibold' : ''}`;
           const title = document.createElement('span');
@@ -498,22 +499,17 @@ const initialMonthRows = buildInitialMonth(initialYear, initialMonth);
         return categoryMapPromise;
       }
 
-      function updateArchiveLink(category) {
-        if (!archiveLink) return;
-        archiveLink.href = category && category !== 'All' ? `/archive/?category=${encodeURIComponent(category)}` : '/archive/';
-      }
-
-      if (sel && list) {
-        sel.addEventListener('change', async () => {
-          const selected = sel.value;
-          updateArchiveLink(selected);
-          if (selected === 'All') {
+      if (sel instanceof HTMLSelectElement && list) {
+        bindCategoryFilter(sel, async (category) => {
+          const query = categoryQuery(category);
+          if (archiveLink) archiveLink.href = `/archive/${query}`;
+          if (!category) {
             renderList(INITIAL_ITEMS);
             return;
           }
           const map = await loadCategoryMap();
-          const items = Array.isArray(map[selected]) ? map[selected] : [];
-          renderList(items);
+          if (sel.value !== category) return;
+          renderList(Array.isArray(map[category]) ? map[category] : [], query);
         });
       }
       };
@@ -548,6 +544,7 @@ const initialMonthRows = buildInitialMonth(initialYear, initialMonth);
 					<div class="card px-4 py-3">
 						<label for="sidebarCategory" class="block mb-1 font-medium">カテゴリ</label>
 						<select id="sidebarCategory" class="w-full rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900">
+							<option value="">All</option>
 							{categories.map((cat) => (
 								<option value={cat}>{cat}</option>
 							))}
