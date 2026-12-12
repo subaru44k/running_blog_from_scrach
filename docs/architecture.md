@@ -50,7 +50,8 @@ flowchart LR
 - `/` はWebP化した生成画像を含むビジュアルハブとして、主要コンテンツへの導線をファーストビューと直下に配置する。生成画像は補助的な視覚要素であり、意味のあるラベルやCTAはHTMLテキストで提供する。
 - ブログUIは `/blog/` に集約（記事URLは `/<slug>/` のまま）。
 - `/draw/` は「30秒お絵描き採点ゲーム」のフロントページ。`/draw/archive/`（月別Top20）・`/draw/play/`・`/draw/result/` を含む。
-- `/games/` は軽量なミニゲーム集のハブ。`/games/balloon-catch/`、`/games/cushion-catch/`、`/games/tv-catch/`、`/games/window-catch/`、`/games/dressup/`、`/games/dressup-next/`、`/games/dressup-3d/`、`/games/match-quiz/`、`/games/janken/`、`/games/clock/`、`/games/snake/`、`/games/maze/`、`/games/tic-tac-toe/`、`/games/reversi/`、`/games/music/`、`/games/japan-map/` を含む。
+- `/games/` は軽量なミニゲーム集のハブ。`/games/sky-flight/`、`/games/balloon-catch/`、`/games/cushion-catch/`、`/games/tv-catch/`、`/games/window-catch/`、`/games/dressup/`、`/games/dressup-next/`、`/games/dressup-3d/`、`/games/match-quiz/`、`/games/janken/`、`/games/clock/`、`/games/snake/`、`/games/maze/`、`/games/tic-tac-toe/`、`/games/reversi/`、`/games/music/`、`/games/japan-map/` を含む。
+- `/games/sky-flight/` は「そらいろフライト」。横スクロールは上下、主人公視点は上下左右に移動する。共通のコースで星を集め、敵や岩をよけて虹のゴールを目指す。Canvas と同梱の SVG で描画し、通信や保存は行わない。
 - `/games/music/` は4モードを同じページで遊ぶ静的ゲーム。音符読み（ト音記号・ヘ音記号）、4/4の音符と休符を叩くリズム、単音の聞き分け、短い旋律の再現を各10問または10小節で終える。MIDI番号・音名・オクターブと譜面表記を分離したモデル、12半音対応の共通鍵盤（初期表示は白鍵）、SVG譜面、Web Audio APIの合成音、`performance.now()` によるリズム判定を使う。アカウント・通信・保存は使わない。
 - `/games/japan-map/` は全国47都道府県、792市、東京23区の地図学習ゲーム。「都道府県」「市」の順で範囲を切り替え、東京都の「市」では26市と23区を勉強・クイズの対象にする。勉強モードは全国地図・県別地図の区域と一覧を対応させ、クイズモードでは地図で示した区域名を最大5問の選択式で出題し、間違えた問題を復習できる。大人向けは漢字、こどもむけはひらがなで表示する。前回の都道府県、設定、見た市・区はブラウザに保存する。地図は国土交通省 N03（2026年1月1日基準）と総務省の地方公共団体コードから事前生成し、政令指定都市の区を市にまとめる。
 - 音楽ゲームの音部記号と四分休符は SMuFL 準拠の Bravura 字形から取り出した軽量 SVG 輪郭を使い、ト音記号の渦を第2線 G4、ヘ音記号の太い点と上下の小点を第4線 F3 に合わせる。単独音符の符幹は、両音部記号とも第3線上とそれより上では左側から下向き、第3線より下では右側から上向きに描く。リズムは明示的な開始操作の後、最初に4拍、各小節間に2拍の譜面プレビューを置く。最初の小節は四分休符2つから始まり、以後も各小節の1拍目は四分休符にする。10小節分の譜面はプレイ前にランダム生成し、プレビュー・表示・判定で同じ譜面を使う。合成音は MIDI 60=C4、69=A4=440Hz の12平均律に固定する。
@@ -66,8 +67,8 @@ flowchart LR
 - `/games/clock/` はお題の時こくに合わせてアナログ時計の長針・短針を直接ドラッグして合わせる。長針が12をまたぐと短針側の時間も進退し、`やさしい / ふつう / むずかしい` で、ちょうどの時間 / 30分まで / 5分刻みへ出題範囲を広げる。正誤判定は `こたえる` ボタン押下時に行い、正解後は `つぎの もんだい` で進む。
 - `/games/reversi/` はチャットさん対戦と2人対戦に対応し、合法手がない側は自動パス、両者の連続パスで終了する。AIの遅延手番は盤面更新前に消費してから次の手番を予約するため、パス後のAI手番予約を上書きしない。
 - `/games/snake/` は `おそい / ふつう / はやい` の3速度モードを持ち、選んだ速度は次に「開始 / 再スタート」を押したときに反映される。
-- `/games/balloon-catch/`、`/games/cushion-catch/`、`/games/tv-catch/`、`/games/window-catch/`、`/games/maze/`、`/games/snake/` は、キーボード・タッチに加えて Gamepad API 入力も受け付ける。想定環境は Android の Chrome 系ブラウザで、D-pad と左スティックで移動し、主要ボタンで開始/再開系の操作を行う。クッションゲームでは主要ボタンをキャッチにも使う。
-- 同5ページでは方向入力を常にゲーム優先として扱い、矢印キー相当のコントローラ入力でブラウザ画面がスクロールしたり、フォーカス移動が起きたりしないよう抑止する。
+- `/games/sky-flight/`、`/games/balloon-catch/`、`/games/cushion-catch/`、`/games/tv-catch/`、`/games/window-catch/`、`/games/maze/`、`/games/snake/` は、キーボード・タッチに加えて Gamepad API 入力も受け付ける。想定環境は Android の Chrome 系ブラウザで、D-pad と左スティックで移動し、主要ボタンで開始/再開系の操作を行う。クッションゲームでは主要ボタンをキャッチにも使う。
+- そらいろフライトではプレイ中、ほかの6ページでは常に方向入力をゲーム優先として扱い、矢印キー相当のコントローラ入力でブラウザ画面がスクロールしたり、フォーカス移動が起きたりしないよう抑止する。
 - `/games/` 系は専用の Service Worker により静かにオフライン対応する。訪問後に `/games/` と各ゲームページ、および必要な静的アセットをキャッシュし、他のルートや API には作用させない。
 - 正規ルート（例）: `/`, `/blog/`, `/running-pace/`, `/pdf-compress/`, `/contact/`, `/privacy/`。
 - `/running-pace/` は同一ページ内に `#calculator`（計算）と `#table`（表）のアンカーを持つ。

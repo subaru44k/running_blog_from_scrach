@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="360" viewBox="0 0 850 180">
+  <defs>
+    <linearGradient id="pink" x2=".2" y2="1">
+      <stop stop-color="#ff8862"/><stop offset="1" stop-color="#ff3e72"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".1" y2="1">
+      <stop stop-color="#33c4fd"/><stop offset="1" stop-color="#2266df"/>
+    </linearGradient>
+    <g id="sora">
+      <path transform="translate(99 69) rotate(-10)" d="M10 4H53L2 38H64C15 40 14 76 55 76"/>
+      <path transform="translate(177 53) rotate(-6)" d="M22 0L45 7M10 23L5 47C36 21 70 32 59 58Q54 73 23 74"/>
+      <path transform="translate(264 44) rotate(-4)" d="M4 8Q0 84 28 57M50 15Q61 26 63 48"/>
+      <path transform="translate(346 38)" d="M13 5H52L4 44C68 9 91 80 26 72"/>
+    </g>
+    <g id="flight">
+      <path transform="translate(439 41) rotate(3)" d="M0 6H61Q56 52 13 68"/>
+      <path transform="translate(525 44) rotate(6)" d="M9 2H53M0 27H62Q57 62 17 72"/>
+      <path transform="translate(603 54) rotate(9)" d="M57 0Q33 29 1 38M36 23V71"/>
+      <path transform="translate(697 66) rotate(10)" d="M11 0V72M12 24L57 39"/>
+    </g>
+    <path id="wing" d="M81 92Q54 96 10 71Q12 92 36 103L23 101Q30 116 51 120L40 121Q51 137 80 125Z"/>
+    <g id="word"><use href="#sora"/><use href="#flight"/></g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g fill="white" stroke="#3772b5" stroke-width="5">
+      <use href="#wing"/><use href="#wing" transform="translate(850 0) scale(-1 1)"/>
+    </g>
+    <use href="#word" stroke="#2960a3" stroke-width="42" y="6"/>
+    <use href="#word" stroke="#3163ab" stroke-width="41"/>
+    <use href="#word" stroke="white" stroke-width="34"/>
+    <use href="#sora" stroke="url(#pink)" stroke-width="19"/>
+    <use href="#flight" stroke="url(#blue)" stroke-width="19"/>
+    <path fill="#ffe542" stroke="white" stroke-width="4" d="M424 8L430 23 445 28 430 33 424 48 418 33 403 28 418 23Z"/>
+  </g>
+</svg>

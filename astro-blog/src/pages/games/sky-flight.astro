@@ -1,0 +1,204 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RelatedGames from '../../components/games/RelatedGames.astro';
+import logo from '../../lib/games/sky-flight/art/logo.svg?url';
+import star from '../../lib/games/sky-flight/art/star.svg?url';
+import bat from '../../lib/games/sky-flight/art/bat.svg?url';
+import storm from '../../lib/games/sky-flight/art/storm.svg?url';
+import rock from '../../lib/games/sky-flight/art/rock.svg?url';
+
+const pageTitle = 'そらいろフライト｜ミニゲーム';
+const metaDescription = '空を飛ぶ5歳のミオと、星を集めて虹のゴールを目指そう。横スクロールと主人公視点の2つのモードで遊べるフライトゲームです。';
+---
+<Layout pageTitle={pageTitle} metaDescription={metaDescription} noSidebar hidePageHeader>
+  <article class="flight">
+    <section id="sky" aria-label="そらいろフライト">
+      <canvas aria-label="空を飛ぶミオのコース" aria-describedby="instructions"></canvas>
+      <div id="menu">
+        <h1><img src={logo} alt="そらいろフライト" /></h1>
+        <div class="choices">
+          <button id="side" disabled>
+            <svg viewBox="0 0 48 48"><path d="M3 17H22V7L44 24 22 41V31H9M4 24H14"/></svg>
+            よこからとぶ
+          </button>
+          <button id="front" disabled>
+            <svg viewBox="0 0 48 48"><path d="M5 40L17 17M43 40L31 17M24 36V6L14 15M24 6L34 15"/></svg>
+            ミオのめせん
+          </button>
+        </div>
+        <p id="loading" role="status">よみこみちゅう…</p>
+      </div>
+      <div id="hud" hidden>
+        <div class="score">
+          <span id="hearts" aria-label="ハート3つ">♥♥♥</span>
+          <img src={star} alt="ほし" width="27" height="27" /><span id="count">0</span>
+        </div>
+        <div class="track" role="progressbar" aria-label="ゴールまでの進みぐあい" aria-valuenow="0">
+          <div id="progress"></div>
+          <svg viewBox="0 0 24 24"><path fill="#ff5370" stroke="white" stroke-width="2" d="M4 23V2L22 9 4 16Z"/></svg>
+        </div>
+        <span id="hint"></span>
+      </div>
+      <div class="tools">
+        <button id="pause" aria-label="いちじていし" hidden><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5"/></svg></button>
+        <button id="sound" aria-label="効果音" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/>
+            <path class="on" d="M16 9Q18 12 16 15M19 6Q24 12 19 18"/>
+            <path class="off" d="M16 10L21 15M21 10L16 15"/>
+          </svg>
+        </button>
+        <button id="wide" aria-label="大きくあそぶ" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path class="off" d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/>
+            <path class="on" d="M4 9H9V4M15 4V9H20M20 15H15V20M9 20V15H4"/>
+          </svg>
+        </button>
+      </div>
+      <div id="overlay" hidden>
+        <div class="dialog" role="group" aria-labelledby="message">
+          <h2 id="message" aria-live="polite"></h2>
+          <p><img src={star} alt="ほし" width="28" height="28" /><span id="total"></span></p>
+          <button id="again"></button>
+          <button id="back">タイトルにもどる</button>
+        </div>
+      </div>
+      <noscript>JavaScript を有効にすると遊べます。</noscript>
+    </section>
+    <section id="instructions">
+      <h2>あそびかた</h2>
+      <p>5さいのミオと、にじのゴールをめざそう！</p>
+      <div class="tips">
+        <div>
+          <svg viewBox="0 0 64 56" width="54" height="48" fill="none" stroke="#2385c6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M31 5V51M8 28H54M14 20L6 28 14 36M48 20L56 28 48 36M23 12L31 4 39 12M23 44L31 52 39 44"/>
+          </svg>
+          <p><b>ドラッグか矢印キーで移動</b>「よこからとぶ」は上下、「ミオのめせん」は上下左右に動けるよ。</p>
+        </div>
+        <div>
+          <img src={star} alt="" width="48" height="48" />
+          <p><b>星をあつめよう</b>星があるのは安全な道。ミオの目線では、まんなかの輪を星に合わせよう。</p>
+        </div>
+        <div>
+          <div class="hazards"><img src={bat} alt="" /><img src={storm} alt="" /><img src={rock} alt="" /></div>
+          <p><b>ぶつからないように！</b>コウモリ、かみなり雲、岩をよけてね。ハートが3つなくなるとおしまい。</p>
+        </div>
+      </div>
+    </section>
+  </article>
+  <div class="mt-8"><RelatedGames currentHref="/games/sky-flight/" /></div>
+</Layout>
+<script>
+  import { setup } from '../../lib/games/sky-flight/game';
+  setup();
+</script>
+<style>
+  .flight { font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif; }
+  #sky {
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 88px;
+    container-type: size;
+    background: #92dfff;
+    width: 100%;
+    aspect-ratio: 1.98;
+    min-height: min(116vw, 460px);
+    border-radius: 26px;
+    box-shadow: 0 0 0 5px white, 0 12px 36px #17619026;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    color: #1a5486;
+  }
+  #sky.wide {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    border-radius: 0;
+  }
+  :global(body:has(#sky.wide)) { overflow: hidden; }
+  [hidden] { display: none !important; }
+  canvas { width: 100%; height: 100%; display: block; }
+  canvas.playing { touch-action: none; cursor: crosshair; }
+  h1 { position: absolute; width: min(75cqw, 120cqh); top: 6%; left: 50%; transform: translateX(-50%); }
+  h1 img { width: 100%; }
+  .choices, .tools, .score, #hint { display: flex; position: absolute; align-items: center; }
+  .choices { bottom: 11%; left: 50%; transform: translateX(-50%); gap: min(3cqw, 4cqh); }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    font-weight: 900;
+    white-space: nowrap;
+    transition: transform .14s, filter .14s;
+    touch-action: manipulation;
+  }
+  button:hover { filter: brightness(1.06); transform: translateY(-2px); }
+  button:active { transform: translateY(3px); }
+  button:focus-visible { outline: 4px solid #143e86; outline-offset: 5px; }
+  button svg { stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .choices button, #again {
+    --edge: #ca3558;
+    background: linear-gradient(#ff8173, #ff476b);
+    border: clamp(3px, .72cqh, 5px) solid white;
+    color: white;
+    text-shadow: 0 2px 2px #6626484f;
+    font-size: clamp(16px, min(3.8cqw, 4.2cqh), 32px);
+    border-radius: 50px;
+    padding: .57em 1.18em;
+    box-shadow: inset 0 -5px 0 var(--edge), 0 6px 0 #1b609735, 0 10px 20px #0066a02b;
+    -webkit-text-stroke: .035em;
+  }
+  .choices svg { width: 1.4em; stroke-width: 5; }
+  #front { background: linear-gradient(#25c4fc, #1774ed); --edge: #1654bb; }
+  .tools { top: 3cqh; right: 2cqw; gap: 8px; }
+  .tools button, .score, #hint { background: #fffffff2; border-radius: 40px; box-shadow: 0 3px 0 #22579233; }
+  .tools button { width: clamp(37px, 7.5cqh, 52px); aspect-ratio: 1; }
+  .tools svg { width: 55%; }
+  [aria-pressed=true] .off, [aria-pressed=false] .on { display: none; }
+  #loading { position: absolute; bottom: 1%; width: 100%; text-align: center; font-weight: bold; }
+  .score { top: 3cqh; left: 2cqw; height: clamp(37px, 7.5cqh, 52px); padding: 0 .75em; font: 900 clamp(17px, 4cqh, 25px) sans-serif; }
+  #hearts { color: #ff4565; letter-spacing: .1em; margin-right: .5em; }
+  #count { margin-left: .22em; min-width: 1.25em; }
+  .track { position: absolute; width: 33%; height: 14px; left: 34%; top: 6%; background: #2776b2; border: 3px solid white; border-radius: 15px; }
+  .track svg { position: absolute; width: 31px; right: -18px; bottom: -6px; }
+  #progress { background: #ffe153; height: 100%; border-radius: 10px; }
+  #hint { left: 50%; bottom: 4%; transform: translateX(-50%); padding: .5em 1em; width: max-content; font-size: clamp(13px, 3cqh, 20px); font-weight: bold; }
+  #overlay { position: absolute; inset: 0; background: #13436a59; display: grid; place-items: center; }
+  .dialog { text-align: center; padding: 4cqh 6cqh; background: #fffdf6; border: 5px solid white; border-radius: 28px; box-shadow: 0 9px 0 #12507750; }
+  .dialog h2 { margin: 0; font: 900 clamp(23px, 6cqh, 38px) sans-serif; color: #1a5486; }
+  .dialog p { display: flex; justify-content: center; align-items: center; margin: 1.5cqh 0; gap: .35em; font: bold 22px sans-serif; color: #aa5711; }
+  .dialog button { margin: 0 auto; }
+  #back { margin-top: 2cqh; padding: .4em; }
+  #instructions { padding: 0 1%; margin-top: 32px; }
+  #instructions h2 { display: inline; font: 800 1.3rem sans-serif; }
+  #instructions > p { display: inline; font-size: .95rem; margin-left: 1em; }
+  .tips { display: grid; grid-template-columns: repeat(3,1fr); gap: 2.5rem; margin-top: 1.25rem; }
+  .tips > div { display: flex; align-items: center; gap: 1rem; }
+  .tips > div > :first-child { flex: none; width: 48px; }
+  .tips p { font-size: .89rem; line-height: 1.75; }
+  .tips b { display: block; font-size: 1rem; margin-bottom: .25em; }
+  .hazards { display: flex; flex-wrap: wrap; align-items: center; }
+  .hazards img + img { width: 50%; }
+  @media (orientation: landscape) and (max-height: 530px) {
+    #sky:not(.wide) { min-height: 240px; aspect-ratio: 2.35; }
+  }
+  @container (aspect-ratio < 1.25) {
+    h1 { width: 93%; top: 14%; }
+    .choices { width: 100%; bottom: 13%; justify-content: center; }
+    .choices button { padding: .76em .7em; gap: .2em; font-size: 4.25cqw; }
+  }
+  @container (width < 680px) {
+    .tools { gap: 5px; }
+    .track { width: 68%; left: 15%; top: calc(3cqh + 57px); height: 10px; border-width: 2px; }
+    .track svg { width: 24px; }
+    .score { font-size: 17px; padding: 0 .5em; }
+  }
+  @media (max-width: 950px) {
+    .tips { grid-template-columns: 1fr; gap: 1rem; }
+    #instructions > p { display: block; margin: .5em 0; }
+  }
+</style>

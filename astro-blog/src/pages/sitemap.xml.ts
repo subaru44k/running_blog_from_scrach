@@ -22,6 +22,7 @@ export async function GET() {
     { loc: `${site}draw/play/`, lastmod: latestPostDate.toISOString() },
     { loc: `${site}draw/result/`, lastmod: latestPostDate.toISOString() },
     { loc: `${site}games/`, lastmod: latestPostDate.toISOString() },
+    { loc: `${site}games/sky-flight/`, lastmod: latestPostDate.toISOString() },
     { loc: `${site}games/music/`, lastmod: latestPostDate.toISOString() },
     { loc: `${site}games/japan-map/`, lastmod: latestPostDate.toISOString() },
     { loc: `${site}games/balloon-catch/`, lastmod: latestPostDate.toISOString() },

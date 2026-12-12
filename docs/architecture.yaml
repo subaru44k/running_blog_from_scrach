@@ -68,6 +68,7 @@ repo:
           - /draw/play/
           - /draw/result/
           - /games/
+          - /games/sky-flight/
           - /games/balloon-catch/
           - /games/cushion-catch/
           - /games/tv-catch/
@@ -160,6 +161,7 @@ site:
       - /draw/play/
       - /draw/result/
       - /games/
+      - /games/sky-flight/
       - /games/balloon-catch/
       - /games/cushion-catch/
       - /games/tv-catch/
@@ -420,6 +422,7 @@ features:
   mini_games:
     routes:
       - /games/
+      - /games/sky-flight/
       - /games/balloon-catch/
       - /games/cushion-catch/
       - /games/tv-catch/
@@ -439,9 +442,10 @@ features:
     behavior:
       - /games/ is the hub page for lightweight browser games
       - global nav links separately to /draw/ and /games/ to keep draw as a first-class feature
-      - /games/ includes the draw game as the featured card and links to sixteen lighter mini-games
+      - /games/ includes the draw game as the featured card and links to seventeen lighter mini-games
       - balloon-catch, cushion-catch, tv-catch, window-catch, snake, maze, tic-tac-toe, reversi, janken, clock, dressup, dressup-next, dressup-3d, and match-quiz are shipped as static Astro pages with client-side logic and no backend dependency
       - individual mini-game pages render their related-game links from a shared component so public game links, including /games/dressup-next/, /games/dressup-3d/, and /draw/, stay consistent across pages; the current page remains visible as a non-link item
+      - /games/sky-flight/ is a browser-only Canvas flight game with a side-scrolling view (vertical steering) and a first-person view (vertical and horizontal steering). Both use the same 42-second course, 40 collectible stars, three hearts, moving enemies, floating rocks, and a rainbow finish. Supports touch, mouse, keyboard and gamepad controls, pause, sound toggle, and expanded play.
       - /games/balloon-catch/ is a 30-second balloon catching game where the player moves a dog horizontally to catch balloons thrown by a CPU character, offers おそい/ふつう/はやい difficulty settings, uses only pre-generated game assets, draws the dog from the selected sprite sheet rather than separate dog pose images, and provides a wide play mode that uses the Fullscreen API when available with a CSS overlay fallback
       - /games/cushion-catch/ is a 30-second child-friendly timing game where the same dog moves horizontally and catches cushions only after their first bounce; coarse-pointer touch devices hide the movement/catch buttons and use tap or drag to move plus a contextual tap to catch when a bounced cushion is in range, while fine-pointer, keyboard, and gamepad controls retain their buttons or existing inputs; やさしい is tuned for preschool children with a slower throw, faster dog, narrower landing area, wider catch radius, and a brief catchable pause on the floor after the rebound, while ふつう and むずかしい retain immediate misses on the second landing; it also offers landing markers, normal and sparkling cushions, a three-catch ふわふわタイム score bonus, non-punitive misses, synthesized sound effects with mute, per-difficulty local best scores, and the same wide play fallback as balloon-catch
       - /games/tv-catch/ is a 30-second child-friendly game where a comic troublemaker approaches a television on a shelf, bumps it into a randomized falling arc, and the player moves the same dog horizontally for an automatic catch; おそい/ふつう/はやい change the approach and fall timing, one television is active at a time, catches score one point, misses have no penalty and show a soft floor bounce without breakage, and the page provides keyboard, touch, gamepad, and the same wide play fallback as balloon-catch
@@ -462,7 +466,7 @@ features:
       - rhythm play waits for an explicit start action, shows a four-beat count-in before the first bar, starts the first 4/4 bar with two quarter rests and two quarter notes, and gives a two-beat notation preview between bars; every bar begins with a quarter rest, and each ten-bar run selects varied 4/4 patterns before play so the preview, timing judgment, and displayed notation stay in sync
       - synthesized pitches use MIDI 60 as C4 and MIDI 69 as A4 at 440 Hz with twelve-tone equal temperament
       - /games/snake/ offers three speed modes (おそい / ふつう / はやい), defaults to ふつう on each visit, and applies the selected speed when the player presses start/restart
-      - /games/balloon-catch/, /games/cushion-catch/, /games/tv-catch/, /games/window-catch/, /games/maze/, and /games/snake/ accept Gamepad API input in addition to keyboard and touch controls, with Android Chrome as the primary target environment
+      - /games/sky-flight/, /games/balloon-catch/, /games/cushion-catch/, /games/tv-catch/, /games/window-catch/, /games/maze/, and /games/snake/ accept Gamepad API input in addition to keyboard and touch controls, with Android Chrome as the primary target environment
       - /games/balloon-catch/, /games/cushion-catch/, /games/tv-catch/, /games/window-catch/, /games/maze/, and /games/snake/ treat directional input as game-priority while the page is open, preventing page scroll and browser focus navigation from arrow-key-like controller input
       - gamepad support maps D-pad and left stick to movement, uses a primary button for restart/start or manual catch in cushion-catch, and a secondary button for pause in snake
       - reversi provides AI play and local two-player mode, with localStorage used only for settings persistence; a player with no legal move passes automatically, two consecutive passes end the game, and delayed AI moves are consumed before advancing the turn so a pass-triggered follow-up AI turn cannot lose its reservation

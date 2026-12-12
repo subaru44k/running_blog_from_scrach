@@ -1,6 +1,7 @@
-const CACHE_VERSION = 'games-offline-v26';
+const CACHE_VERSION = 'games-offline-v27';
 const OFFLINE_ROUTES = [
   '/games/',
+  '/games/sky-flight/',
   '/games/music/',
   '/games/japan-map/',
   '/games/balloon-catch/',

@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 
 const pageTitle = 'ミニゲーム集｜Subaru is Running';
-const metaDescription = 'お絵かきゲームを含む、短時間で遊べるミニゲームをまとめました。ふうせん、クッション、テレビ、まど、おしゃれ、えあわせクイズなどをブラウザで遊べます。';
+const metaDescription = 'お絵かきゲームを含む、短時間で遊べるミニゲームをまとめました。そらいろフライト、ふうせん、クッション、テレビ、まど、おしゃれ、えあわせクイズなどをブラウザで遊べます。';
 
 const featuredGame = {
   href: '/draw/',
@@ -13,6 +13,12 @@ const featuredGame = {
 };
 
 const miniGames = [
+  {
+    href: '/games/sky-flight/',
+    title: 'そらいろフライト',
+    description: '5歳のミオと空を飛び、コウモリやかみなり雲をよけて虹のゴールへ。横から見たり、ミオの目線で飛んだりできます。',
+    tags: ['横スクロール', '主人公視点', 'タッチ対応'],
+  },
   {
     href: '/games/japan-map/',
     title: '日本地図でまなぼう',

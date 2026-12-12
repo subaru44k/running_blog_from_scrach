@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="640" height="520">
+  <defs>
+    <linearGradient id="rock" x2="0" y2="1">
+      <stop stop-color="#d19a78"/><stop offset="1" stop-color="#905477"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#edf976"/><stop offset=".45" stop-color="#8edb55"/><stop offset="1" stop-color="#33a572"/>
+    </linearGradient>
+    <g id="tree">
+      <path stroke="#88534c" stroke-width="6" d="M0 0V-31"/>
+      <path fill="#168878" d="M0-12Q-28-10-15-49Q0-95 15-49Q28-10 0-12"/>
+      <ellipse cx="-5" cy="-41" rx="11" ry="22" fill="#47c56e"/>
+      <ellipse cx="-7" cy="-50" rx="5" ry="9" fill="#aff173"/>
+    </g>
+    <path id="blade" fill="#fffbee" stroke="#b47950" stroke-width="3" d="M0 0L-9-64H9V-18H0Z"/>
+  </defs>
+  <path fill="url(#rock)" d="M22 146L64 210 92 207 117 235 171 250 222 219 238 221 294 145Z"/>
+  <path fill="#84537a" d="M64 210L53 176 93 206 84 168 119 235 127 184 171 250 201 180 196 211 238 174 222 219 238 221 294 145 37 153Z"/>
+  <path fill="#eba579" d="M137 185L170 192 153 219M42 170L75 177 63 193M94 189L111 193 111 213"/>
+  <ellipse cx="160" cy="146" rx="152" ry="38" fill="#25986e"/>
+  <path fill="url(#grass)" d="M5 143Q5 102 160 105T315 142Q310 165 282 161Q257 186 228 170Q190 192 152 174Q137 194 107 173Q65 186 54 162Q9 171 5 143"/>
+  <use href="#tree" x="51" y="133"/><use href="#tree" x="239" y="128"/>
+  <use href="#tree" transform="translate(270 140) scale(.7)"/>
+  <path fill="#fff1ba" d="M156 126Q115 143 174 151T151 174Q235 159 183 145T186 127"/>
+  <path fill="#ffe6ac" d="M137 133L147 66H194L206 133Z"/>
+  <path fill="#fff9df" d="M137 132L148 66H178L177 132Z"/>
+  <path fill="#dc465a" d="M127 74L168 24Q176 15 185 31L215 74Z"/>
+  <path fill="#ff775e" d="M127 74L168 24 159 74Z"/>
+  <path fill="#874654" d="M151 133V114A10 10 0 0 1 171 114V133Z"/>
+  <rect x="187" y="96" width="9" height="14" rx="4" fill="#5493b3"/>
+  <path fill="#ff5570" d="M175 29V3Q186 0 200 10L175 15"/>
+  <g transform="translate(165 70) rotate(38)">
+    <use href="#blade"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+    <circle r="9" fill="#b45d4b"/><circle r="6" fill="#ffdb5b"/>
+  </g>
+  <path fill="#fffbe3" d="M69 139V109L89 88 111 111V139Z"/>
+  <path fill="#ffc38d" d="M111 110H132V139H111Z"/>
+  <path fill="#f1554d" d="M60 113L88 80H117L140 113H108L88 94 71 113Z"/>
+  <path fill="#4185a5" d="M82 112H95V125H82ZM117 117H126V140H117Z"/>
+  <path stroke="#fff3cd" stroke-width="4" d="M216 125V151M235 125V150M255 122V146M206 139L264 134"/>
+  <path stroke="white" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round" d="M36 144L127 158M201 165L270 150"/>
+  <path stroke="#ff7081" stroke-width="7" stroke-dasharray="1 19" stroke-linecap="round" d="M79 144L138 148M258 143L307 137"/>
+</svg>
