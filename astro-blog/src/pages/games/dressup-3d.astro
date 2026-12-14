@@ -22,7 +22,7 @@ const icons = {
 const slots = ['bow','gem','top','skirt','shoe'] as const;
 ---
 <Layout pageTitle="おしゃれゲーム 3D｜ミニゲーム" noSidebar={true}
-  metaDescription="ショートヘアの3Dモデルに服やアクセサリーを着せて、くるっと回してみよう。チャットさんとコーデを見比べて、好きな方を選べます。">
+  metaDescription="ショートヘアの3Dモデルに服やアクセサリーを着せて、くるっと回してみよう。「かんせい」を押したら、チャットさんのコーデと見比べて好きな方を選ぼう。">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     {Object.entries(icons).map(([id,path]) => <symbol id={'ic-'+id} viewBox="0 0 24 24"><path d={path}/></symbol>)}
   </svg>
@@ -34,7 +34,7 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
         <button id="shuffle" aria-label="おまかせ"><svg><use href="#ic-shuffle"/></svg><span>おまかせ</span></button>
         <button id="photo" aria-label="コーデを保存"><svg><use href="#ic-camera"/></svg><span>コーデを保存</span></button>
       </div>
-      <button id="duel" disabled><svg><use href="#ic-hearts"/></svg>チャットさんと対戦</button>
+      <button id="complete" disabled><svg><use href="#ic-hearts"/></svg>かんせい</button>
       <button id="edit">着せ替えにもどる</button>
     </div>
     <div class="studio">
@@ -62,7 +62,7 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
       <div class="match picks">
         <button id="playerPick"><svg><use href="#ic-hearts"/></svg>あなたのコーデ</button>
         <button id="chatPick"><svg><use href="#ic-hearts"/></svg>チャットさんのコーデ</button>
-        <button id="again">もう一度対戦</button>
+        <button id="again">もういちど</button>
       </div>
       <section class="closet" aria-label="クローゼット">
         <div id="parts" role="group" aria-label="着せ替えるところ">
@@ -83,7 +83,7 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
         </div>
       </section>
     </div>
-    <p class="hint">モデルをタップして着せ替え、左右にドラッグして回転。好きな角度で全身の写真も撮れるよ。</p>
+    <p class="hint">モデルをタップして着せ替え、左右にドラッグして回転。「かんせい」を押すと、チャットさんもコーデをえらぶよ。</p>
   </article>
   <div class="others"><RelatedGames currentHref="/games/dressup-3d/" /></div>
 </Layout>
@@ -109,13 +109,13 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
   .toolbar, .heading { justify-content:space-between; }
   .toolbar { margin-bottom:16px; flex-wrap:wrap; }
   .tools { margin-left:auto; }
-  #duel, #again { background:var(--rose); color:white; }
-  #duel svg, .picks svg { fill:currentColor; stroke:none; }
+  #complete, #again { background:var(--rose); color:white; }
+  #complete svg, .picks svg { fill:currentColor; stroke:none; }
   .pages, #steps { display:flex; align-items:center; gap:8px; }
   .pages button { min-height:36px; min-width:36px; padding:0; color:var(--rose); background:var(--blush); box-shadow:none; }
   .pages svg { width:16px; }
   #choice { margin-right:auto; }
-  .match, #edit, .dueling .tools, .dueling #duel, .dueling .closet, .dueling .hint, .dueling #zoom { display:none; }
+  .match, #edit, .dueling .tools, .dueling #complete, .dueling .closet, .dueling .hint, .dueling #zoom { display:none; }
   .dueling #edit, .dueling .match { display:flex; }
   .dueling .studio { display:block; margin-bottom:30px; }
   .dueling #stage { position:relative; top:auto; min-height:0; height:clamp(395px,60svh,660px); }
@@ -141,12 +141,12 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
   .dueling #left { left:1%; }
   .dueling #right { right:1%; }
   @media(max-width:960px) {
-    #duel, #edit { font-size:13px; padding:0 12px; }
+    #complete, #edit { font-size:13px; padding:0 12px; }
     .tools button { padding:0 10px; }
     .toolbar { gap:7px; }
   }
   @media(max-width:740px) {
-    #duel { width:100%; min-height:36px; }
+    #complete { width:100%; min-height:36px; }
     #edit { font-size:11px; }
     .bar { font-size:13px; gap:9px; flex-direction:column; padding:6px 0 10px; }
     .dueling #stage { height:min(50svh,110vw); }

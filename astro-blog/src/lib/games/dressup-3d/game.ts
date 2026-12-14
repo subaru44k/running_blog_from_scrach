@@ -218,14 +218,15 @@ export function start(renderer: T.WebGLRenderer) {
     closet.forEach((group, i) => dress(i, Math.floor(Math.random() * group.items.length)));
     showSelectedPage();
   };
-  button('reset').onclick = () => {
+  function resetOutfit() {
     closet.forEach((_, i) => dress(i, 0));
     slot = 2;
     spin(false);
     model.rotation.y = 0;
     zoom(false);
     showSelectedPage();
-  };
+  }
+  button('reset').onclick = resetOutfit;
   button('photo').onclick = () => {
     const photo = document.createElement('canvas');
     photo.width = 1200;
@@ -285,7 +286,8 @@ export function start(renderer: T.WebGLRenderer) {
     closet[i].make(chatParts[i], id, palette[color][1]);
   }
 
-  function duel() {
+  function completeOutfit() {
+    if (chat.visible) return;
     clearTimeout(timer);
     spin(false);
     drag = undefined;
@@ -343,8 +345,8 @@ export function start(renderer: T.WebGLRenderer) {
     button('edit').focus({ preventScroll: true });
     root.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
-  button('duel').onclick = button('again').onclick = duel;
-  button('edit').onclick = () => {
+  button('complete').onclick = completeOutfit;
+  function returnToEditor(restart: boolean) {
     clearTimeout(timer);
     spin(false);
     chat.visible = false;
@@ -353,9 +355,12 @@ export function start(renderer: T.WebGLRenderer) {
     delete root.dataset.phase;
     delete root.dataset.pick;
     model.rotation.y = 0;
-    refresh();
-    button('duel').focus({ preventScroll: true });
-  };
+    if (restart) resetOutfit();
+    else refresh();
+    button('complete').focus({ preventScroll: true });
+  }
+  button('edit').onclick = () => returnToEditor(false);
+  button('again').onclick = () => returnToEditor(true);
   picks.forEach((pick, i) => {
     pick.onclick = () => {
       if (root.dataset.phase !== 'vote') return;
@@ -411,6 +416,6 @@ export function start(renderer: T.WebGLRenderer) {
   new ResizeObserver(render).observe(canvas);
   closet.forEach((_, i) => dress(i, 0));
   refresh();
-  button('duel').disabled = false;
+  button('complete').disabled = false;
   document.querySelector('#loading')!.remove();
 }
