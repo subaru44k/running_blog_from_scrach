@@ -315,7 +315,7 @@ export function start(renderer: T.WebGLRenderer) {
     function choose(i: number) {
       if (i === closet.length) {
         root.dataset.phase = 'vote';
-        status.textContent = 'どっちのコーデがすき？\n何度でもえらびなおせるよ！';
+        status.textContent = 'どっちのコーデがすき？\nなんどでも えらびなおせるよ';
         picks.forEach((pick) => (pick.disabled = false));
         canvas.setAttribute(
           'aria-label',
@@ -342,7 +342,7 @@ export function start(renderer: T.WebGLRenderer) {
         tryOn(i, final, color);
         chatOutfit.push({ id: final, color });
         steps[i].classList.replace('thinking', 'done');
-        status.textContent = group.name + 'は「' + group.items[final] + '」に決定！';
+        status.textContent = group.name + 'は ' + group.items[final] + 'に きめたよ';
         render();
         timer = window.setTimeout(() => choose(i + 1), 700);
       }, 950);
@@ -374,20 +374,20 @@ export function start(renderer: T.WebGLRenderer) {
     const item = (index: number) => closet[index].items[look[index].id];
     const shoeColor = palette[look[4].color][0];
     const lines = [
-      '「' + item(2) + '」と「' + item(3) + '」がぴったり！',
-      shoeColor + '色のくつで、おでかけしたくなるね！',
+      item(2) + 'と ' + item(3) + 'が ぴったり',
+      (shoeColor === 'ネイビー' ? shoeColor : shoeColor + 'いろ') + 'の くつで おでかけしたいね',
       item(0) === 'なし'
-        ? '「' + item(2) + '」がとってもおにあい！'
-        : '「' + item(0) + '」がチャームポイントだね！',
+        ? item(2) + 'が とっても おにあい'
+        : item(0) + 'が よく にあうね',
     ];
     const count = reactions[side]++;
     const cheers =
       side === 0
-        ? ['あなたのコーデ、すてきだね！', '色のあわせ方がじょうずだね！', 'あなたのセンスが光ってるね！']
+        ? ['あなたの コーデ すてきだね', 'いろあわせが じょうずだね', 'おしゃれの たつじんだね']
         : [
-            'チャットさんのコーデ、すてきだね！',
-            'わあ、えらんでくれてありがとう！',
-            'おしゃれなところを見つけたね！',
+            'チャットさんの コーデ すてきだね',
+            'わあ えらんでくれて ありがとう',
+            'すてきな ところを みつけたね',
           ];
     return cheers[count % cheers.length] + '\n' + lines[count % lines.length];
   }
