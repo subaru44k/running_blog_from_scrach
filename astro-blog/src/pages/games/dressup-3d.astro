@@ -49,6 +49,7 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
         <div class="stand"></div>
         <div class="stars" aria-hidden="true">{Array.from({length:8},()=> <i/>)}</div>
         <div class="match labels"><span>あなた</span><span>チャットさん</span></div>
+        <div class="sparkle" aria-hidden="true">{['♥','✦','✦','♥','♥','✦','✦','♥'].map(mark=><i>{mark}</i>)}</div>
         <canvas id="model" tabindex="0" aria-label="3Dモデル"></canvas>
         <div id="loading" role="status">モデルを準備中…</div>
         <button id="zoom" aria-label="拡大表示" title="拡大表示"><svg><use href="#ic-zoom"/></svg></button>
@@ -62,7 +63,10 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
       <div class="match picks">
         <button id="playerPick"><svg><use href="#ic-hearts"/></svg>あなたのコーデ</button>
         <button id="chatPick"><svg><use href="#ic-hearts"/></svg>チャットさんのコーデ</button>
-        <button id="again">もういちど</button>
+      </div>
+      <div class="replay">
+        <span>何度でもえらびなおせるよ！</span>
+        <button id="again"><svg><use href="#ic-reset"/></svg>もういちど</button>
       </div>
       <section class="closet" aria-label="クローゼット">
         <div id="parts" role="group" aria-label="着せ替えるところ">
@@ -118,7 +122,7 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
   .match, #edit, .dueling .tools, .dueling #complete, .dueling .closet, .dueling .hint, .dueling #zoom { display:none; }
   .dueling #edit, .dueling .match { display:flex; }
   .dueling .studio { display:block; margin-bottom:30px; }
-  .dueling #stage { position:relative; top:auto; min-height:0; height:clamp(395px,60svh,660px); }
+  .dueling #stage { position:relative; top:auto; min-height:0; height:clamp(360px,min(60svh,100svh - 390px),660px); }
   .dueling .arch { inset:9% 4% 10%; border-radius:45% 45% 12% 12%; }
   .dueling .stand { left:6%; width:88%; bottom:10%; }
   .dueling canvas { top:7%; height:86%; }
@@ -134,7 +138,33 @@ const slots = ['bow','gem','top','skirt','shoe'] as const;
   .picks button { background:var(--blush); color:var(--rose); width:45%; max-width:300px; }
   .picks #chatPick { background:#f1ebff; color:#7250ba; }
   .picks button:disabled { opacity:.44; }
-  .d3:not([data-phase="result"]) #again, [data-phase="result"] .picks button:disabled { display:none; }
+  .replay { display:none; }
+  [data-phase="result"] .replay { display:flex; justify-content:center; align-items:center; gap:12px; color:#815b71; font-size:13px; padding:0 0 12px; }
+  #again { min-height:38px; font-size:13px; }
+  #status { text-align:center; white-space:pre-line; line-height:1.55; }
+  #status::first-line { font-size:1.12em; }
+  [data-pick="player"] { --favorite:#c33364; }
+  [data-pick="chat"] { --favorite:#7350b0; }
+  [data-pick] #status::first-line { color:var(--favorite); }
+  .picks button[aria-pressed="true"], .picks #chatPick[aria-pressed="true"] { background:var(--favorite); color:white; box-shadow:0 4px 12px #80406130; }
+  .sparkle { display:none; position:absolute; pointer-events:none; inset:9% 50% 14% 0; color:var(--favorite); background:radial-gradient(ellipse closest-side,white 25%,transparent); }
+  [data-pick] .sparkle { display:block; }
+  [data-pick="chat"] .sparkle { left:50%; right:0; }
+  .sparkle i { position:absolute; opacity:0; font:clamp(18px,3vw,34px)/1 system-ui; text-shadow:0 1px 4px white; }
+  .sparkle i:nth-child(2), .sparkle i:nth-child(3), .sparkle i:nth-child(6), .sparkle i:nth-child(7) { color:#f5ac27; }
+  .sparkle i:nth-child(1) { top:22%; left:17%; }
+  .sparkle i:nth-child(2) { top:18%; right:20%; }
+  .sparkle i:nth-child(3) { top:40%; left:9%; }
+  .sparkle i:nth-child(4) { top:35%; right:12%; }
+  .sparkle i:nth-child(5) { top:64%; left:12%; }
+  .sparkle i:nth-child(6) { top:58%; right:10%; }
+  .sparkle i:nth-child(7) { top:83%; left:23%; }
+  .sparkle i:nth-child(8) { top:80%; right:17%; }
+  @media(max-width:740px) {
+    .dueling:not([data-phase="choosing"]) #status { font-size:clamp(10px,3.15vw,14px); }
+    [data-phase="result"] .replay { font-size:11px; gap:6px; }
+    #again { font-size:11px; padding:0 12px; gap:4px; }
+  }
   [data-pick="player"] .labels span:first-child, [data-pick="chat"] .labels span:last-child { box-shadow:0 0 0 2px currentColor; }
   [data-pick="player"] .labels span:first-child::before, [data-pick="chat"] .labels span:last-child::before { content:"♥ "; }
   .dueling .labels { pointer-events:none; z-index:1; }

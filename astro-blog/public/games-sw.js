@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'games-offline-v29';
+const CACHE_VERSION = 'games-offline-v30';
 const OFFLINE_ROUTES = [
   '/games/',
   '/games/sky-flight/',

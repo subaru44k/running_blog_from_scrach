@@ -45,6 +45,9 @@ export function start(renderer: T.WebGLRenderer) {
   let spinning = false;
   let closeUp = false;
   const outfit = closet.map((group) => ({ id: 0, color: group.colors[0] }));
+  const chatOutfit: typeof outfit = [];
+  const reactions = [0, 0];
+  const sparkle = root.querySelector<HTMLElement>('.sparkle')!;
   const thumbnails = new Map<string, string[]>();
 
   function dress(i: number, id: number, color = closet[i].colors[id]) {
@@ -307,15 +310,19 @@ export function start(renderer: T.WebGLRenderer) {
     const base = [5, 5, 2, 1, 1];
     base.forEach((id, i) => tryOn(i, id, 7));
     const accent = Math.floor(Math.random() * (palette.length - 1));
-    const chosen: string[] = [];
+    chatOutfit.length = 0;
+    reactions.fill(0);
     function choose(i: number) {
       if (i === closet.length) {
         root.dataset.phase = 'vote';
-        status.textContent = 'どっちのコーデがすき？';
+        status.textContent = 'どっちのコーデがすき？\n何度でもえらびなおせるよ！';
         picks.forEach((pick) => (pick.disabled = false));
         canvas.setAttribute(
           'aria-label',
-          '左はあなた、右はチャットさん。チャットさんのコーデは' + chosen.join('、'),
+          '左はあなた、右はチャットさん。チャットさんのコーデは' +
+            chatOutfit
+              .map(({ id, color }, index) => palette[color][0] + 'の' + closet[index].items[id])
+              .join('、'),
         );
         return;
       }
@@ -333,7 +340,7 @@ export function start(renderer: T.WebGLRenderer) {
       render();
       timer = window.setTimeout(() => {
         tryOn(i, final, color);
-        chosen.push(palette[color][0] + 'の' + group.items[final]);
+        chatOutfit.push({ id: final, color });
         steps[i].classList.replace('thinking', 'done');
         status.textContent = group.name + 'は「' + group.items[final] + '」に決定！';
         render();
@@ -350,6 +357,7 @@ export function start(renderer: T.WebGLRenderer) {
     clearTimeout(timer);
     spin(false);
     chat.visible = false;
+    sparkle.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
     chatParts.forEach(clear);
     root.classList.remove('dueling');
     delete root.dataset.phase;
@@ -361,15 +369,52 @@ export function start(renderer: T.WebGLRenderer) {
   }
   button('edit').onclick = () => returnToEditor(false);
   button('again').onclick = () => returnToEditor(true);
+  function compliment(side: number) {
+    const look = side === 0 ? outfit : chatOutfit;
+    const item = (index: number) => closet[index].items[look[index].id];
+    const shoeColor = palette[look[4].color][0];
+    const lines = [
+      '「' + item(2) + '」と「' + item(3) + '」がぴったり！',
+      shoeColor + '色のくつで、おでかけしたくなるね！',
+      item(0) === 'なし'
+        ? '「' + item(2) + '」がとってもおにあい！'
+        : '「' + item(0) + '」がチャームポイントだね！',
+    ];
+    const count = reactions[side]++;
+    const cheers =
+      side === 0
+        ? ['あなたのコーデ、すてきだね！', '色のあわせ方がじょうずだね！', 'あなたのセンスが光ってるね！']
+        : [
+            'チャットさんのコーデ、すてきだね！',
+            'わあ、えらんでくれてありがとう！',
+            'おしゃれなところを見つけたね！',
+          ];
+    return cheers[count % cheers.length] + '\n' + lines[count % lines.length];
+  }
+
+  function celebrate() {
+    sparkle.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const [index, symbol] of [...sparkle.children].entries()) {
+      symbol.animate(
+        [
+          { opacity: 0, transform: 'translateY(25px) scale(.35)' },
+          { opacity: 1, transform: 'translateY(0) scale(1.15)', offset: 0.35 },
+          { opacity: 0, transform: 'translateY(-48px) scale(.8)' },
+        ],
+        { duration: 1150, delay: index * 55, easing: 'ease-out' },
+      );
+    }
+  }
+
   picks.forEach((pick, i) => {
     pick.onclick = () => {
-      if (root.dataset.phase !== 'vote') return;
+      if (root.dataset.phase !== 'vote' && root.dataset.phase !== 'result') return;
       root.dataset.phase = 'result';
-      pressed(pick, true);
       root.dataset.pick = i === 0 ? 'player' : 'chat';
-      picks.forEach((other) => (other.disabled = true));
-      status.textContent = (i === 0 ? 'あなた' : 'チャットさん') + 'のコーデをえらんだよ！';
-      button('again').focus({ preventScroll: true });
+      picks.forEach((other) => pressed(other, other === pick));
+      status.textContent = compliment(i);
+      celebrate();
     };
   });
 
