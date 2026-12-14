@@ -25,7 +25,19 @@ export function start(renderer: T.WebGLRenderer) {
   const scene = studio();
   const camera = new T.OrthographicCamera(-700, 700, 800, -800, 1, 6000);
   const model = makeModel();
-  scene.add(model);
+  // Share body geometry and the face texture, but keep clothes independent.
+  const chat = model.clone();
+  const chatParts = closet.map(() => new T.Group());
+  chat.add(...chatParts);
+  chat.visible = false;
+  scene.add(model, chat);
+  const root = document.querySelector<HTMLElement>('.d3')!;
+  const status = document.querySelector<HTMLElement>('#status')!;
+  const steps = [...root.querySelectorAll('#steps svg')];
+  const picks = [button('playerPick'), button('chatPick')];
+  let timer: number | undefined;
+  let page = 0;
+  const offset = () => page * items.length;
 
   const parts = closet.map(() => new T.Group());
   model.add(...parts);
@@ -33,7 +45,7 @@ export function start(renderer: T.WebGLRenderer) {
   let spinning = false;
   let closeUp = false;
   const outfit = closet.map((group) => ({ id: 0, color: group.colors[0] }));
-  const thumbnails = new Map<number, string[]>();
+  const thumbnails = new Map<string, string[]>();
 
   function dress(i: number, id: number, color = closet[i].colors[id]) {
     clear(parts[i]);
@@ -43,14 +55,16 @@ export function start(renderer: T.WebGLRenderer) {
 
   // Use the same WebGL context for the small renders and the full model.
   function previews() {
-    if (thumbnails.has(slot)) return thumbnails.get(slot)!;
+    const key = slot + ':' + page;
+    if (thumbnails.has(key)) return thumbnails.get(key)!;
     const display = studio();
     const part = new T.Group();
     display.add(part);
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 6000);
     renderer.setSize(300, 224, false);
     const group = closet[slot];
-    const urls = group.items.map((name, i) => {
+    const urls = group.items.slice(offset(), offset() + items.length).map((name, index) => {
+      const i = index + offset();
       if (name === 'なし') return '';
       group.make(part, i, palette[group.colors[i]][1]);
       part.rotation.y = slot === 4 ? -0.58 : -0.19;
@@ -70,7 +84,7 @@ export function start(renderer: T.WebGLRenderer) {
       clear(part);
       return url;
     });
-    thumbnails.set(slot, urls);
+    thumbnails.set(key, urls);
     return urls;
   }
 
@@ -87,11 +101,18 @@ export function start(renderer: T.WebGLRenderer) {
       [869, 870],
       [1210, 680],
     ];
-    const [center, height] = closeUp ? zoomViews[slot] : [734, 1610];
+    const [center, height] = chat.visible
+      ? [724, Math.max(1640, (1260 * h) / w)]
+      : closeUp
+        ? zoomViews[slot]
+        : [734, 1610];
     camera.top = height / 2;
     camera.bottom = -camera.top;
     camera.right = (camera.top * w) / h;
     camera.left = -camera.right;
+    model.position.x = chat.visible ? -camera.right / 2 : 0;
+    chat.position.x = -model.position.x;
+    chat.rotation.y = model.rotation.y;
     camera.position.set(0, -center, 3000);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
@@ -101,13 +122,14 @@ export function start(renderer: T.WebGLRenderer) {
     const group = closet[slot];
     const { id, color } = outfit[slot];
     const urls = previews();
+    document.querySelector('#page')!.textContent = page + 1 + ' / ' + Math.ceil(group.items.length / items.length);
     tabs.forEach((el, i) => pressed(el, i === slot));
     items.forEach((el, i) => {
       const img = el.querySelector('img')!;
       if (urls[i]) img.src = urls[i];
       img.hidden = !urls[i];
-      el.querySelector('span')!.textContent = group.items[i];
-      pressed(el, i === id);
+      el.querySelector('span')!.textContent = group.items[i + offset()];
+      pressed(el, i + offset() === id);
     });
     colors.forEach((el, i) => {
       el.disabled = group.items[id] === 'なし';
@@ -135,28 +157,36 @@ export function start(renderer: T.WebGLRenderer) {
     document.querySelector('#stage')!.classList.toggle('close-up', value);
     render();
   }
-  tabs.forEach(
-    (el, i) =>
-      (el.onclick = () => {
-        slot = i;
-
-        refresh();
-      }),
-  );
-  items.forEach(
-    (el, i) =>
-      (el.onclick = () => {
-        if (outfit[slot].id !== i) dress(slot, i);
-        refresh();
-      }),
-  );
-  colors.forEach(
-    (el, i) =>
-      (el.onclick = () => {
-        dress(slot, outfit[slot].id, i);
-        refresh();
-      }),
-  );
+  function showSelectedPage() {
+    page = Math.floor(outfit[slot].id / items.length);
+    refresh();
+  }
+  function changePage(delta: number) {
+    const count = Math.ceil(closet[slot].items.length / items.length);
+    page = (page + delta + count) % count;
+    refresh();
+  }
+  button('prev').onclick = () => changePage(-1);
+  button('next').onclick = () => changePage(1);
+  tabs.forEach((el, i) => {
+    el.onclick = () => {
+      slot = i;
+      showSelectedPage();
+    };
+  });
+  items.forEach((el, i) => {
+    el.onclick = () => {
+      const id = i + offset();
+      if (outfit[slot].id !== id) dress(slot, id);
+      refresh();
+    };
+  });
+  colors.forEach((el, i) => {
+    el.onclick = () => {
+      dress(slot, outfit[slot].id, i);
+      showSelectedPage();
+    };
+  });
 
   let frame = 0;
   function spin(value: boolean) {
@@ -186,7 +216,7 @@ export function start(renderer: T.WebGLRenderer) {
   button('zoom').onclick = () => zoom(!closeUp);
   button('shuffle').onclick = () => {
     closet.forEach((group, i) => dress(i, Math.floor(Math.random() * group.items.length)));
-    refresh();
+    showSelectedPage();
   };
   button('reset').onclick = () => {
     closet.forEach((_, i) => dress(i, 0));
@@ -194,7 +224,7 @@ export function start(renderer: T.WebGLRenderer) {
     spin(false);
     model.rotation.y = 0;
     zoom(false);
-    refresh();
+    showSelectedPage();
   };
   button('photo').onclick = () => {
     const photo = document.createElement('canvas');
@@ -250,6 +280,94 @@ export function start(renderer: T.WebGLRenderer) {
     link.click();
   };
 
+  function tryOn(i: number, id: number, color = closet[i].colors[id]) {
+    clear(chatParts[i]);
+    closet[i].make(chatParts[i], id, palette[color][1]);
+  }
+
+  function duel() {
+    clearTimeout(timer);
+    spin(false);
+    drag = undefined;
+    model.rotation.y = 0;
+    chat.visible = true;
+    root.classList.add('dueling');
+    root.dataset.phase = 'choosing';
+    zoom(false);
+    for (const pick of picks) {
+      pick.disabled = true;
+      pressed(pick, false);
+    }
+    delete root.dataset.pick;
+    steps.forEach((step) => step.classList.remove('thinking', 'done'));
+    // Start fully dressed in a neutral outfit. Audition one alternative before
+    // settling on each piece, with a shared accent color across the look.
+    const base = [5, 5, 2, 1, 1];
+    base.forEach((id, i) => tryOn(i, id, 7));
+    const accent = Math.floor(Math.random() * (palette.length - 1));
+    const chosen: string[] = [];
+    function choose(i: number) {
+      if (i === closet.length) {
+        root.dataset.phase = 'vote';
+        status.textContent = 'どっちのコーデがすき？';
+        picks.forEach((pick) => (pick.disabled = false));
+        canvas.setAttribute(
+          'aria-label',
+          '左はあなた、右はチャットさん。チャットさんのコーデは' + chosen.join('、'),
+        );
+        return;
+      }
+      const group = closet[i];
+      const options = group.items
+        .map((_, index) => index)
+        .filter((id) => group.items[id] !== 'なし' && id !== base[i] && id !== outfit[i].id);
+      const sample = () => options.splice(Math.floor(Math.random() * options.length), 1)[0];
+      const candidate = sample();
+      const final = sample();
+      const color = i === 2 || i === 4 ? accent : group.colors[final];
+      steps[i].classList.add('thinking');
+      status.textContent = 'チャットさんが' + group.name + 'をえらんでいます…';
+      tryOn(i, candidate);
+      render();
+      timer = window.setTimeout(() => {
+        tryOn(i, final, color);
+        chosen.push(palette[color][0] + 'の' + group.items[final]);
+        steps[i].classList.replace('thinking', 'done');
+        status.textContent = group.name + 'は「' + group.items[final] + '」に決定！';
+        render();
+        timer = window.setTimeout(() => choose(i + 1), 700);
+      }, 950);
+    }
+    canvas.setAttribute('aria-label', '左はあなた、右はチャットさん。コーデをえらんでいます。');
+    choose(0);
+    button('edit').focus({ preventScroll: true });
+    root.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  button('duel').onclick = button('again').onclick = duel;
+  button('edit').onclick = () => {
+    clearTimeout(timer);
+    spin(false);
+    chat.visible = false;
+    chatParts.forEach(clear);
+    root.classList.remove('dueling');
+    delete root.dataset.phase;
+    delete root.dataset.pick;
+    model.rotation.y = 0;
+    refresh();
+    button('duel').focus({ preventScroll: true });
+  };
+  picks.forEach((pick, i) => {
+    pick.onclick = () => {
+      if (root.dataset.phase !== 'vote') return;
+      root.dataset.phase = 'result';
+      pressed(pick, true);
+      root.dataset.pick = i === 0 ? 'player' : 'chat';
+      picks.forEach((other) => (other.disabled = true));
+      status.textContent = (i === 0 ? 'あなた' : 'チャットさん') + 'のコーデをえらんだよ！';
+      button('again').focus({ preventScroll: true });
+    };
+  });
+
   let drag: { id: number; x: number; y: number; angle: number; moved: boolean } | undefined;
   canvas.onpointerdown = (e) => {
     if (drag || e.button !== 0) return;
@@ -265,6 +383,7 @@ export function start(renderer: T.WebGLRenderer) {
     render();
   };
   canvas.onpointerup = (e) => {
+    if (chat.visible) return;
     if (drag?.id !== e.pointerId || drag.moved || Math.abs(e.clientY - drag.y) > 6) return;
     const rect = canvas.getBoundingClientRect();
     const pointer = new T.Vector2(
@@ -292,5 +411,6 @@ export function start(renderer: T.WebGLRenderer) {
   new ResizeObserver(render).observe(canvas);
   closet.forEach((_, i) => dress(i, 0));
   refresh();
+  button('duel').disabled = false;
   document.querySelector('#loading')!.remove();
 }
